@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Планета Земля 🌍</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #1a1a2e;
+            color: white;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 8px;
+            width: 200px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #3fa9f5;
+            color: white;
+            border: none;
+            margin-top: 10px;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        #message {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Планета Земля 🌍</h2>
+    <input id="name" type="text" placeholder="Имя или класс"><br>
+    <input id="q1" type="text" placeholder="Что вращается вокруг Солнца?">
+    <input id="q2" type="text" placeholder="Как называется спутник Земли?">
+    <input id="q3" type="text" placeholder="Какая планета третья от Солнца?"><br>
+    <button onclick="submitAnswers()">Отправить</button>
+    <div id="message"></div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const participant = params.get('user') || "Гость";
+        document.getElementById("name").value = participant;
+
+        const correctAnswers = [
+            ["земля", "планеты"],
+            ["луна"],
+            ["земля"]
+        ];
+
+        const scriptURL = "https://script.google.com/macros/s/AKfycbxQqkL6Sx9bny4GmpBA-yi9zV9Dgt6qykIgBusTcBmGdsArxA3Vi28KMYxDz-TftoBPcA/exec";
+
+        async function submitAnswers() {
+            const name = document.getElementById("name").value.trim();
+            const q1 = document.getElementById("q1").value.trim().toLowerCase();
+            const q2 = document.getElementById("q2").value.trim().toLowerCase();
+            const q3 = document.getElementById("q3").value.trim().toLowerCase();
+            const message = document.getElementById("message");
+
+            if (!name) { message.textContent = "Введите имя!"; return; }
+
+            let score = 0;
+            if (correctAnswers[0].includes(q1)) score++;
+            if (correctAnswers[1].includes(q2)) score++;
+            if (correctAnswers[2].includes(q3)) score++;
+
+            if (score === 3) {
+                message.textContent = "✅ Все ответы верны! Планета собрана.";
+                saveProgress(name, "earth", "Успешно");
+                setTimeout(() => window.location.href = `index.html ? user = ${encodeURIComponent(name)}`, 2000);
+            } else {
+                message.textContent = `⚠️ Верно ${score}/3. Попробуй ещё!`;
+                saveProgress(name, "earth", `Ошибок: ${3 - score}`);
+            }
+        }
+
+        async function saveProgress(name, planet, result) {
+            try {
+                await fetch(scriptURL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, planet, result })
+                });
+            } catch (e) {
+                console.error("Ошибка записи в таблицу", e);
+            }
+        }
+    </script>
+</body>
+
+</html>

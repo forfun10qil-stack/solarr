@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Солнечная система — Квест</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #000010, #000);
+            font-family: 'Poppins', sans-serif;
+            color: white;
+        }
+
+        .sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #ffd700, #ff8c00);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 40px 10px #ffb400;
+        }
+
+        .planet {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .planet.mercury {
+            width: 20px;
+            height: 20px;
+            background: gray;
+            transform-origin: -130px 0;
+            animation: orbit 6s linear infinite;
+        }
+
+        .planet.venus {
+            width: 25px;
+            height: 25px;
+            background: #d4a15a;
+            transform-origin: -180px 0;
+            animation: orbit 8s linear infinite;
+        }
+
+        .planet.earth {
+            width: 28px;
+            height: 28px;
+            background: #3fa9f5;
+            transform-origin: -230px 0;
+            animation: orbit 10s linear infinite;
+        }
+
+        .planet.mars {
+            width: 24px;
+            height: 24px;
+            background: #b33f2f;
+            transform-origin: -280px 0;
+            animation: orbit 12s linear infinite;
+        }
+
+        @keyframes orbit {
+            from {
+                transform: rotate(0deg) translateX(0);
+            }
+
+            to {
+                transform: rotate(360deg) translateX(0);
+            }
+        }
+
+        .collected {
+            box-shadow: 0 0 20px 5px #ffff66;
+        }
+
+        #message {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sun"></div>
+
+    <!-- Планеты -->
+    <div class="planet mercury" onclick="openPlanet('mercury')"></div>
+    <div class="planet venus" onclick="openPlanet('venus')"></div>
+    <div class="planet earth" onclick="openPlanet('earth')"></div>
+    <div class="planet mars" onclick="openPlanet('mars')"></div>
+
+    <div id="message"></div>
+
+    <script>
+        const planets = ["mercury", "venus", "earth", "mars"];
+        const message = document.getElementById('message');
+
+        // Получаем имя участника из URL
+        const params = new URLSearchParams(window.location.search);
+        const participant = params.get('user') || prompt("Введите своё имя/ID:");
+        if (!participant) {
+            alert("Нужен ваш идентификатор!");
+            throw "Имя не введено";
+        }
+
+        // Загружаем прогресс участника из localStorage
+        let collectedAll = JSON.parse(localStorage.getItem('collectedPlanetsAll') || "{}");
+        let collected = collectedAll[participant] || {};
+
+        // Подсветка уже собранных планет
+        planets.forEach(name => {
+            if (collected[name]) {
+                document.querySelector(`.planet.${ name }`).classList.add('collected');
+            }
+        });
+
+        function openPlanet(name) {
+            // Передаем имя участника через URL
+            window.location.href = `${name}.html ? user = ${encodeURIComponent(participant)}`;
+        }
+        function updateMessage() {
+            const collectedNames = Object.keys(collected).filter(p => collected[p]);
+            if (collectedNames.length) {
+                message.textContent = "Собранные планеты: " + collectedNames.join(", ");
+            } else {
+                message.textContent = "Ни одна планета ещё не собрана. Найди QR!";
+            }
+        }
+
+        updateMessage();
+    </script>
+</body>
+
+</html>
